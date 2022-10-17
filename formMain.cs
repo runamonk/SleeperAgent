@@ -1,0 +1,170 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace zuulSleep
+{
+
+    public partial class FormMain : Form
+    {
+        const byte VK_F24 = 0x87;
+        const int maxIdleMinutes = 60;
+
+        [DllImport("user32.dll")]
+        static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, int dwExtraInfo);
+
+        [DllImport("user32.dll")]
+        private static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
+
+        internal struct LASTINPUTINFO
+        {
+            public uint cbSize;
+            public uint dwTime;
+        }
+
+        public static TimeSpan GetInputIdleTime()
+        {
+            var plii = new LASTINPUTINFO();
+            plii.cbSize = (UInt32)Marshal.SizeOf(plii);
+
+            if (GetLastInputInfo(ref plii))
+            {
+                return TimeSpan.FromMilliseconds(Environment.TickCount - plii.dwTime);
+            }
+            else
+            {
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            }
+        }
+
+        Timer _timer;
+
+        public FormMain()
+        {
+            InitializeComponent();
+            _timer = new Timer();
+            _timer.Interval = 1000;
+            _timer.Tick += DoIdleCheck;
+            rbOn.CheckedChanged += rbToggle_CheckedChanged;
+            rbOff.CheckedChanged += rbToggle_CheckedChanged;
+            rbOn.Checked = true;
+        }
+
+        private void AddToLog(string newText)
+        {
+            textLog.AppendText(Environment.NewLine + "-----------------------------------------" + Environment.NewLine);
+            textLog.AppendText(DateTime.Now.ToString());
+            textLog.AppendText(Environment.NewLine + "-----------------------------------------" + Environment.NewLine);
+            textLog.AppendText(newText);
+        }
+
+        private bool AllowSleep()
+        {
+            List<string> output = new List<string>();
+            List<string> GetStreamOutput(StreamReader stream)
+            {
+                //Read output in separate task to avoid deadlocks
+                var outputReadTask = Task.Run(() => {
+                    while (!stream.EndOfStream)
+                        output.Add(stream.ReadLine());
+                });
+                return output;
+            }
+
+            // force the idle time to reset by issuing a virtual keypress.
+            // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
+
+            keybd_event(VK_F24, 0, 0, 0); 
+            var powercfg = new Process { StartInfo = { FileName = "powercfg" } };
+
+            using (powercfg)
+            {
+                powercfg.StartInfo.Arguments = "/requests";
+                powercfg.StartInfo.UseShellExecute = false;
+                powercfg.StartInfo.RedirectStandardOutput = true;
+                powercfg.Start();
+                output = GetStreamOutput(powercfg.StandardOutput);
+                powercfg.WaitForExit();
+                AddToLog(string.Join(Environment.NewLine, output.ToArray()));
+
+                /*
+                DISPLAY:
+                [PROCESS] \Device\HarddiskVolume5\Program Files(x86)\Microsoft\Edge\Application\msedge.exe
+                Video Wake Lock
+
+                SYSTEM:
+                [DRIVER] USB Audio Device(USB\VID_0951 & PID_1718 & MI_00\8 & 81ccb0f & 0 & 0000)
+                An audio stream is currently in use.
+                [DRIVER] Legacy Kernel Caller
+
+                AWAYMODE:
+                None.
+
+                EXECUTION:
+                [PROCESS] \Device\HarddiskVolume5\Program Files(x86)\Microsoft\Edge\Application\msedge.exe
+                Playing audio
+
+                PERFBOOST:
+                None.
+
+                ACTIVELOCKSCREEN:
+                None.
+                */
+
+                // Parse the output. I only care about execute or display for my purposes.
+
+            }
+
+            return false;
+        }
+
+        public void DoIdleCheck(object sender, EventArgs e)
+        {           
+            textMins.Text = GetInputIdleTime().Minutes.ToString();
+            if (GetInputIdleTime().Minutes >= maxIdleMinutes)
+            {
+                _timer.Stop();
+                if (AllowSleep())
+                    DoSleep();
+                else
+                    _timer.Start();
+            }
+          
+            textSeconds.Text = GetInputIdleTime().Seconds.ToString();
+        }
+        
+        private void DoSleep()
+        {
+            _timer.Start();
+            Application.SetSuspendState(PowerState.Suspend, true, true);
+        }
+
+        private void BtnCheck_Click(object sender, EventArgs e)
+        {
+            AllowSleep();
+        }
+
+        private void BtnSleep_Click(object sender, EventArgs e)
+        {
+            DoSleep();
+        }
+
+        private void rbToggle_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbOn.Checked)
+                _timer.Start();
+            else
+                _timer.Stop();
+        }
+
+    }
+}
