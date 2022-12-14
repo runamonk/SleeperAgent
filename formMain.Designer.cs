@@ -37,16 +37,15 @@
             this.menuSep = new System.Windows.Forms.ToolStripSeparator();
             this.menuClose = new System.Windows.Forms.ToolStripMenuItem();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.panel1 = new System.Windows.Forms.Panel();
             this.BtnClose = new System.Windows.Forms.Button();
             this.BtnHide = new System.Windows.Forms.Button();
             this.rbOff = new System.Windows.Forms.RadioButton();
             this.rbOn = new System.Windows.Forms.RadioButton();
-            this.labelIdle = new System.Windows.Forms.Label();
             this.BtnCheck = new System.Windows.Forms.Button();
-            this.textMins = new System.Windows.Forms.TextBox();
-            this.textSeconds = new System.Windows.Forms.TextBox();
             this.BtnSleep = new System.Windows.Forms.Button();
+            this.panel1 = new System.Windows.Forms.Panel();
+            this.labelIdle = new System.Windows.Forms.Label();
+            this.textMins = new System.Windows.Forms.TextBox();
             this.textLog = new System.Windows.Forms.TextBox();
             this.TrayMenu.SuspendLayout();
             this.panel1.SuspendLayout();
@@ -95,23 +94,6 @@
             this.menuClose.Size = new System.Drawing.Size(150, 22);
             this.menuClose.Text = "Close";
             this.menuClose.Click += new System.EventHandler(this.menuClose_Click);
-            // 
-            // panel1
-            // 
-            this.panel1.Controls.Add(this.BtnClose);
-            this.panel1.Controls.Add(this.BtnHide);
-            this.panel1.Controls.Add(this.rbOff);
-            this.panel1.Controls.Add(this.rbOn);
-            this.panel1.Controls.Add(this.labelIdle);
-            this.panel1.Controls.Add(this.BtnCheck);
-            this.panel1.Controls.Add(this.textMins);
-            this.panel1.Controls.Add(this.textSeconds);
-            this.panel1.Controls.Add(this.BtnSleep);
-            this.panel1.Dock = System.Windows.Forms.DockStyle.Top;
-            this.panel1.Location = new System.Drawing.Point(0, 0);
-            this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(649, 40);
-            this.panel1.TabIndex = 9;
             // 
             // BtnClose
             // 
@@ -166,17 +148,6 @@
             this.toolTip1.SetToolTip(this.rbOn, "Click to enable idle timer.");
             this.rbOn.UseVisualStyleBackColor = true;
             // 
-            // labelIdle
-            // 
-            this.labelIdle.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.labelIdle.AutoSize = true;
-            this.labelIdle.Location = new System.Drawing.Point(461, 13);
-            this.labelIdle.Name = "labelIdle";
-            this.labelIdle.Size = new System.Drawing.Size(114, 13);
-            this.labelIdle.TabIndex = 14;
-            this.labelIdle.Text = "Idle seconds / minutes";
-            this.labelIdle.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
             // BtnCheck
             // 
             this.BtnCheck.Anchor = System.Windows.Forms.AnchorStyles.None;
@@ -189,26 +160,6 @@
             this.BtnCheck.UseVisualStyleBackColor = true;
             this.BtnCheck.Click += new System.EventHandler(this.BtnCheck_Click);
             // 
-            // textMins
-            // 
-            this.textMins.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.textMins.Location = new System.Drawing.Point(614, 9);
-            this.textMins.Name = "textMins";
-            this.textMins.ReadOnly = true;
-            this.textMins.Size = new System.Drawing.Size(25, 20);
-            this.textMins.TabIndex = 10;
-            this.textMins.TabStop = false;
-            // 
-            // textSeconds
-            // 
-            this.textSeconds.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.textSeconds.Location = new System.Drawing.Point(583, 9);
-            this.textSeconds.Name = "textSeconds";
-            this.textSeconds.ReadOnly = true;
-            this.textSeconds.Size = new System.Drawing.Size(25, 20);
-            this.textSeconds.TabIndex = 9;
-            this.textSeconds.TabStop = false;
-            // 
             // BtnSleep
             // 
             this.BtnSleep.Anchor = System.Windows.Forms.AnchorStyles.None;
@@ -220,6 +171,43 @@
             this.toolTip1.SetToolTip(this.BtnSleep, "Click to sleep now.");
             this.BtnSleep.UseVisualStyleBackColor = true;
             this.BtnSleep.Click += new System.EventHandler(this.BtnSleep_Click);
+            // 
+            // panel1
+            // 
+            this.panel1.Controls.Add(this.BtnClose);
+            this.panel1.Controls.Add(this.BtnHide);
+            this.panel1.Controls.Add(this.rbOff);
+            this.panel1.Controls.Add(this.rbOn);
+            this.panel1.Controls.Add(this.labelIdle);
+            this.panel1.Controls.Add(this.BtnCheck);
+            this.panel1.Controls.Add(this.textMins);
+            this.panel1.Controls.Add(this.BtnSleep);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel1.Location = new System.Drawing.Point(0, 0);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(649, 40);
+            this.panel1.TabIndex = 9;
+            // 
+            // labelIdle
+            // 
+            this.labelIdle.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.labelIdle.AutoSize = true;
+            this.labelIdle.Location = new System.Drawing.Point(547, 13);
+            this.labelIdle.Name = "labelIdle";
+            this.labelIdle.Size = new System.Drawing.Size(63, 13);
+            this.labelIdle.TabIndex = 14;
+            this.labelIdle.Text = "Idle minutes";
+            this.labelIdle.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // textMins
+            // 
+            this.textMins.Anchor = System.Windows.Forms.AnchorStyles.None;
+            this.textMins.Location = new System.Drawing.Point(614, 9);
+            this.textMins.Name = "textMins";
+            this.textMins.ReadOnly = true;
+            this.textMins.Size = new System.Drawing.Size(25, 20);
+            this.textMins.TabIndex = 10;
+            this.textMins.TabStop = false;
             // 
             // textLog
             // 
@@ -277,7 +265,6 @@
         private System.Windows.Forms.Label labelIdle;
         private System.Windows.Forms.Button BtnCheck;
         private System.Windows.Forms.TextBox textMins;
-        private System.Windows.Forms.TextBox textSeconds;
         private System.Windows.Forms.Button BtnSleep;
         private System.Windows.Forms.TextBox textLog;
     }

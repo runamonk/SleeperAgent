@@ -44,16 +44,11 @@ namespace zuulSleep
         }
 
         System.Timers.Timer _timer;
+        KeyboardHook kh;
 
         public FormMain()
         {
             InitializeComponent();           
-            WindowState = FormWindowState.Minimized;
-            _timer = new System.Timers.Timer();
-            _timer.Interval = 1000;
-            _timer.Elapsed += DoIdleCheck;
-            rbOn.CheckedChanged += rbToggle_CheckedChanged;
-            rbOn.Checked = true;
         }
 
         private void AddToLog(string newText, bool showDateTime, bool clearLog)
@@ -61,17 +56,10 @@ namespace zuulSleep
             if (clearLog)
                 textLog.Clear();
 
-            if (showDateTime)
-            {
-                textLog.AppendText(Environment.NewLine + "-----------------------------------------" + Environment.NewLine);
-                textLog.AppendText(DateTime.Now.ToString());
-                textLog.AppendText(Environment.NewLine + "-----------------------------------------" + Environment.NewLine);
-            }
-            else
-            {
+            if (textLog.TextLength > 0)
                 textLog.AppendText(Environment.NewLine);
-            }
-            textLog.AppendText(newText);
+
+            textLog.AppendText( showDateTime == true ? DateTime.Now.ToString() + " // " + newText : newText);
             Debug.WriteLine(DateTime.Now.ToString() + " // " + newText);
         }
 
@@ -104,7 +92,9 @@ namespace zuulSleep
                 powercfg.Start();
                 output = GetStreamOutput(powercfg.StandardOutput);
                 powercfg.WaitForExit();
-                AddToLog(string.Join(Environment.NewLine, output.ToArray()), true, false);
+                AddToLog("AllowSleep", true, false);
+                AddToLog("", false, false);
+                AddToLog(string.Join(Environment.NewLine, output.ToArray()), false, false);
 
                 /*
                 DISPLAY:
@@ -157,13 +147,10 @@ namespace zuulSleep
             else
                 return;
 
-            var time = GetInputIdleTime();
-            var secs = time.Seconds;
-            var mins = time.Minutes;
-
+            //var time = GetInputIdleTime(); Switched to using a keyboard hook so I can ignore mouse movement.
+            var mins = Convert.ToInt32((DateTime.Now-kh.LastEventTime).TotalMinutes);
             this.Invoke((MethodInvoker)delegate
             {
-                textSeconds.Text = secs.ToString();
                 textMins.Text = mins.ToString();
                 if (mins >= maxIdleMinutes)
                 {
@@ -257,7 +244,16 @@ namespace zuulSleep
 
         private void FormMain_Load(object sender, EventArgs e)
         {
+            WindowState = FormWindowState.Minimized;
+            textMins.Text = "0";
+            kh = new KeyboardHook();
+            kh.HookKeyboard();
 
+            _timer = new System.Timers.Timer();
+            _timer.Interval = 1000; // check once per minute.
+            _timer.Elapsed += DoIdleCheck;
+            rbOn.CheckedChanged += rbToggle_CheckedChanged;
+            rbOn.Checked = true;
         }
 
         private void FormMain_Resize(object sender, EventArgs e)
