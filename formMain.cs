@@ -50,10 +50,9 @@ namespace zuulSleep
             InitializeComponent();
             Hide();
             _timer = new System.Timers.Timer();
-            _timer.SynchronizingObject = this;
             _timer.Interval = 1000;
             _timer.Elapsed += DoIdleCheck;
-            _timer.Enabled = true;
+            _timer.Start();
 
             rbOn.CheckedChanged += rbToggle_CheckedChanged;
             rbOff.CheckedChanged += rbToggle_CheckedChanged;
@@ -75,6 +74,7 @@ namespace zuulSleep
                 textLog.AppendText(Environment.NewLine);
             }
             textLog.AppendText(newText);
+            Debug.WriteLine(DateTime.Now.ToString() + " // " + newText);
         }
 
         private bool AllowSleep()
@@ -147,6 +147,7 @@ namespace zuulSleep
             if (b)
                 b = sectionInUse("EXECUTION:");
 
+            AddToLog("Can Sleep: " + b.ToString(), false, false);
             return b;
         }
 
@@ -161,16 +162,20 @@ namespace zuulSleep
             var secs = time.Seconds;
             var mins = time.Minutes;
 
-            textSeconds.Text = secs.ToString();
-            textMins.Text = mins.ToString();
-            if (mins >= maxIdleMinutes)
+            this.Invoke((MethodInvoker)delegate
             {
-                _timer.Enabled = false;
-                if (AllowSleep())
-                    DoSleep(false);
-                else
-                    _timer.Enabled = true;
-            }
+                textSeconds.Text = secs.ToString();
+                textMins.Text = mins.ToString();
+                if (mins >= maxIdleMinutes)
+                {
+                    _timer.Stop();
+                    if (AllowSleep())
+                        DoSleep(false);
+                    else
+                        _timer.Start();
+                }
+            });
+
             _InIdleCheck = false;
         }
         
@@ -200,8 +205,7 @@ namespace zuulSleep
 
         private void BtnCheck_Click(object sender, EventArgs e)
         {
-            var b = AllowSleep();
-            AddToLog("Can Sleep: " + b.ToString(), false, false);
+            AllowSleep();
         }
 
         private void BtnSleep_Click(object sender, EventArgs e)
