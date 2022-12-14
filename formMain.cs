@@ -47,16 +47,13 @@ namespace zuulSleep
 
         public FormMain()
         {
-            InitializeComponent();
-            rbOn.Checked = true;
+            InitializeComponent();           
             WindowState = FormWindowState.Minimized;
-
             _timer = new System.Timers.Timer();
             _timer.Interval = 1000;
             _timer.Elapsed += DoIdleCheck;
-            _timer.Start();
-
             rbOn.CheckedChanged += rbToggle_CheckedChanged;
+            rbOn.Checked = true;
         }
 
         private void AddToLog(string newText, bool showDateTime, bool clearLog)
