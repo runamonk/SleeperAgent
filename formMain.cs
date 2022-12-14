@@ -161,16 +161,18 @@ namespace zuulSleep
             {
                 _timer.Stop();
                 if (AllowSleep())
-                    DoSleep();
+                    DoSleep(false);
                 else
                     _timer.Start();
             }         
         }
         
-        private void DoSleep()
+        private void DoSleep(bool isManual)
         {
+            AddToLog(isManual == true ? "User initiated sleep." : "Idle initiated sleep.", true, false);
             _timer.Start();
             Application.SetSuspendState(PowerState.Suspend, true, true);
+            AddToLog("Awake.", true, false);
         }
 
         private void ToggleVis()
@@ -197,7 +199,7 @@ namespace zuulSleep
 
         private void BtnSleep_Click(object sender, EventArgs e)
         {
-            DoSleep();
+            DoSleep(true);
         }
 
         private void rbToggle_CheckedChanged(object sender, EventArgs e)
@@ -246,7 +248,7 @@ namespace zuulSleep
 
         private void menuSleep_Click(object sender, EventArgs e)
         {
-            DoSleep();
+            DoSleep(true);
         }
     }
 }
