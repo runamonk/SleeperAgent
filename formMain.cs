@@ -13,8 +13,10 @@ namespace zuulSleep
 
     public partial class FormMain : Form
     {
-        const int maxIdleMinutes = 60;
+        const int _IdleMinutes = 60;
+        const int _TimerInterval = 1000;
         bool _InIdleCheck = false;
+        bool _UserNotified = false;
         System.Timers.Timer _timer;
         LowLevelHooks hooks;
 
@@ -119,7 +121,7 @@ namespace zuulSleep
             this.Invoke((MethodInvoker)delegate
             {
                 textMins.Text = mins.ToString();
-                if (mins >= maxIdleMinutes)
+                if (mins >= _IdleMinutes)
                 {
                     _timer.Stop();
                     if (AllowSleep())
@@ -132,7 +134,7 @@ namespace zuulSleep
 
                 }
                 else
-                if ((mins + 1) == maxIdleMinutes)
+                if ((mins + 1) == _IdleMinutes)
                     ShowNotification();
             });
 
@@ -150,10 +152,15 @@ namespace zuulSleep
 
         private void ShowNotification()
         {
+            if (_UserNotified)
+                return;
+
+            _UserNotified = true;
             // https://learn.microsoft.com/en-us/windows/apps/design/shell/tiles-and-notifications/send-local-toast?tabs=uwp
             new ToastContentBuilder()
                 //.AddArgument("action", "viewConversation")
                 //.AddArgument("conversationId", 9813)
+                .SetToastDuration(ToastDuration.Short)
                 .AddText(Environment.MachineName + " going to sleep at " + DateTime.Now.AddMinutes(1).ToString())
                 .AddText("Tap a keyboard or mouse button to reset the idle timer.")
                 .Show();
@@ -163,6 +170,7 @@ namespace zuulSleep
         {
             hooks.LastEventTime = DateTime.Now;
             textMins.Text = "0";
+            _UserNotified = false;
         }
 
         private void BtnCheck_Click(object sender, EventArgs e)
@@ -242,7 +250,7 @@ namespace zuulSleep
             hooks.Start();
 
             _timer = new System.Timers.Timer();
-            _timer.Interval = 60000; // check once per minute.
+            _timer.Interval = _TimerInterval; 
             _timer.Elapsed += DoIdleCheck;
             rbOn.CheckedChanged += rbToggle_CheckedChanged;
             rbOn.Checked = true;
