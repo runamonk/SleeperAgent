@@ -14,10 +14,8 @@ namespace zuulSleep
     {
         const int maxIdleMinutes = 60;
         bool _InIdleCheck = false;
-
-
         System.Timers.Timer _timer;
-        KeyboardHook kh;
+        LowLevelHooks hooks;
 
         public FormMain()
         {
@@ -116,7 +114,7 @@ namespace zuulSleep
             else
                 return;
 
-            var mins = Convert.ToInt32((DateTime.Now-kh.LastEventTime).TotalMinutes);
+            var mins = Convert.ToInt32((DateTime.Now-hooks.LastEventTime).TotalMinutes);
             this.Invoke((MethodInvoker)delegate
             {
                 textMins.Text = mins.ToString();
@@ -148,7 +146,7 @@ namespace zuulSleep
 
         private void UpdateLastEventToNow()
         {
-            kh.LastEventTime = DateTime.Now;
+            hooks.LastEventTime = DateTime.Now;
             textMins.Text = "0";
         }
         private void BtnCheck_Click(object sender, EventArgs e)
@@ -224,8 +222,8 @@ namespace zuulSleep
         {
             WindowState = FormWindowState.Minimized;
             textMins.Text = "0";
-            kh = new KeyboardHook();
-            kh.HookKeyboard();
+            hooks = new LowLevelHooks();
+            hooks.Start();
 
             _timer = new System.Timers.Timer();
             _timer.Interval = 60000; // check once per minute.
