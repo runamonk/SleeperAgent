@@ -102,28 +102,35 @@ namespace zuulSleep
             output.Clear();
             output = null;
             powercfg = null;
+
             return b;
         }
 
         public void DoIdleCheck()
         {
-            Thread.Sleep(1000);
-
+            void doCheck()
+            {
+                if (Convert.ToInt32((DateTime.Now - hooks.LastEventTime).TotalMinutes) >= _IdleMinutes)
+                {
+                    if (AllowSleep())
+                        DoSleep(false);
+                    else
+                    {
+                        hooks.SetLastEventTimeToNow();
+                    }
+                }
+            }
+           
             while (!StopThread)
             {
+                Thread.Sleep(1000);
+                if (InvokeRequired)
                 this.Invoke((MethodInvoker)delegate
                 {
-                    if (Convert.ToInt32((DateTime.Now - hooks.LastEventTime).TotalMinutes) >= _IdleMinutes)
-                    {
-                        if (AllowSleep())
-                            DoSleep(false);
-                        else
-                        {
-                            hooks.SetLastEventTimeToNow();
-                        }
-                    }
+                    doCheck();
                 });
-                Thread.Sleep(1000);
+                else
+                    doCheck();
             }
         }
 
@@ -154,7 +161,7 @@ namespace zuulSleep
                 _TIdleCheck = new Thread(_TIdleStart);
                 _TIdleCheck.IsBackground = true;
                 _TIdleCheck.Start();
-                hooks.Start();
+                //hooks.Start();
                 AddToLog("Monitoring started.", true, false);
             }
             else
