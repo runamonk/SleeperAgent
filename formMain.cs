@@ -1,11 +1,8 @@
-﻿using Microsoft.Toolkit.Uwp.Notifications;
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
-using System.Threading.Tasks;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace zuulSleep
@@ -13,12 +10,12 @@ namespace zuulSleep
 
     public partial class FormMain : Form
     {
-        const int _IdleMinutes = 60;
-        const int _TimerInterval = 1000;
-        bool _InIdleCheck = false;
-        bool _UserNotified = false;
-        System.Timers.Timer _timer;
+        const int _IdleMinutes = 2;
+        const int _SleepInterval = 60000; // We'll check once a minute.
+
         LowLevelHooks hooks;
+        Thread _TIdleCheck;
+        ThreadStart _TIdleStart;
 
         public FormMain()
         {
@@ -40,16 +37,6 @@ namespace zuulSleep
         private bool AllowSleep()
         {
             List<string> output = new List<string>();
-            List<string> GetStreamOutput(StreamReader stream)
-            {
-                //Read output in separate task to avoid deadlocks
-                var outputReadTask = Task.Run(() => {
-                    while (!stream.EndOfStream)
-                        output.Add(stream.ReadLine());
-                });
-                return output;
-            }
-
             var powercfg = new Process { StartInfo = { FileName = "powercfg" } };
             bool b = false;
 
@@ -60,8 +47,12 @@ namespace zuulSleep
                 powercfg.StartInfo.RedirectStandardOutput = true;
                 powercfg.StartInfo.CreateNoWindow = true;
                 powercfg.Start();
-                output = GetStreamOutput(powercfg.StandardOutput);
+
+                while (!powercfg.StandardOutput.EndOfStream)
+                    output.Add(powercfg.StandardOutput.ReadLine());
+
                 powercfg.WaitForExit();
+
                 AddToLog("AllowSleep", true, false);
                 AddToLog("", false, false);
                 AddToLog(string.Join(Environment.NewLine, output.ToArray()), false, false);
@@ -107,38 +98,39 @@ namespace zuulSleep
                 b = sectionInUse("EXECUTION:");
 
             AddToLog("Can Sleep: " + b.ToString(), false, false);
+            output.Clear();
+            output = null;
+            powercfg = null;
+            GC.Collect();
             return b;
         }
 
-        public void DoIdleCheck(object sender, EventArgs e)
+        public void DoIdleCheck()
         {
-            if (!_InIdleCheck)
-                _InIdleCheck = true;
-            else
-                return;
+            Thread.Sleep(_SleepInterval);
 
-            var mins = Convert.ToInt32((DateTime.Now - hooks.LastEventTime).TotalMinutes);
-            this.Invoke((MethodInvoker)delegate
+            while (true)
             {
-                textMins.Text = mins.ToString();
-                if (mins >= _IdleMinutes)
-                {
-                    _timer.Stop();
-                    if (AllowSleep())
-                        DoSleep(false);
-                    else
-                    {
-                        UpdateLastEventToNow();
-                        _timer.Start();
-                    }
-
-                }
+                if (_TIdleCheck.ThreadState != System.Threading.ThreadState.Running)
+                    break;
                 else
-                if ((mins + 1) == _IdleMinutes)
-                    ShowNotification();
-            });
-
-            _InIdleCheck = false;
+                {
+                    var mins = Convert.ToInt32((DateTime.Now - hooks.LastEventTime).TotalMinutes);
+                    this.Invoke((MethodInvoker)delegate
+                    {
+                        if (mins >= _IdleMinutes)
+                        {
+                            if (AllowSleep())
+                                DoSleep(false);
+                            else
+                            {
+                                UpdateLastEventToNow();
+                            }
+                        }
+                    });
+                }
+                Thread.Sleep(_SleepInterval);
+            }
         }
 
         private void DoSleep(bool isManual)
@@ -147,30 +139,12 @@ namespace zuulSleep
             Application.SetSuspendState(PowerState.Suspend, true, true);
             UpdateLastEventToNow();
             AddToLog("Awake.", true, false);
-            _timer.Start();
-        }
-
-        private void ShowNotification()
-        {
-            if (_UserNotified)
-                return;
-
-            _UserNotified = true;
-            // https://learn.microsoft.com/en-us/windows/apps/design/shell/tiles-and-notifications/send-local-toast?tabs=uwp
-            new ToastContentBuilder()
-                //.AddArgument("action", "viewConversation")
-                //.AddArgument("conversationId", 9813)
-                .SetToastDuration(ToastDuration.Short)
-                .AddText(Environment.MachineName + " going to sleep at " + DateTime.Now.AddMinutes(1).ToString())
-                .AddText("Tap a keyboard or mouse button to reset the idle timer.")
-                .Show();
+            _TIdleCheck.Start();
         }
 
         private void UpdateLastEventToNow()
         {
             hooks.LastEventTime = DateTime.Now;
-            textMins.Text = "0";
-            _UserNotified = false;
         }
 
         private void BtnCheck_Click(object sender, EventArgs e)
@@ -187,12 +161,12 @@ namespace zuulSleep
         {
             if (rbOn.Checked)
             {
-                _timer.Start();
+                _TIdleCheck.Start();
                 AddToLog("Timer started.", true, false);
             }
             else
             {
-                _timer.Stop();
+                _TIdleCheck.Abort();
                 AddToLog("Timer stopped.", true, false);
             }
             menuToggle.Checked = rbOn.Checked;
@@ -245,13 +219,12 @@ namespace zuulSleep
         private void FormMain_Load(object sender, EventArgs e)
         {
             WindowState = FormWindowState.Minimized;
-            textMins.Text = "0";
             hooks = new LowLevelHooks();
             hooks.Start();
 
-            _timer = new System.Timers.Timer();
-            _timer.Interval = _TimerInterval; 
-            _timer.Elapsed += DoIdleCheck;
+            _TIdleStart = new ThreadStart(DoIdleCheck);
+            _TIdleCheck = new Thread(_TIdleStart);
+
             rbOn.CheckedChanged += rbToggle_CheckedChanged;
             rbOn.Checked = true;
         }
@@ -273,6 +246,12 @@ namespace zuulSleep
                 Hide();
                 Opacity = 100;
             }
+        }
+
+        private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            _TIdleCheck.Abort();
+
         }
     }
 }
