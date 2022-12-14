@@ -243,5 +243,10 @@ namespace zuulSleep
             if (e.Button == MouseButtons.Left)
                 ToggleVis();
         }
+
+        private void menuSleep_Click(object sender, EventArgs e)
+        {
+            DoSleep();
+        }
     }
 }
