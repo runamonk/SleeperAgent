@@ -12,36 +12,9 @@ namespace zuulSleep
 
     public partial class FormMain : Form
     {
-        const byte VK_F24 = 0x87;
         const int maxIdleMinutes = 60;
         bool _InIdleCheck = false;
 
-        [DllImport("user32.dll")]
-        static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, int dwExtraInfo);
-
-        [DllImport("user32.dll")]
-        private static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
-
-        internal struct LASTINPUTINFO
-        {
-            public uint cbSize;
-            public uint dwTime;
-        }
-
-        public static TimeSpan GetInputIdleTime()
-        {
-            var plii = new LASTINPUTINFO();
-            plii.cbSize = (UInt32)Marshal.SizeOf(plii);
-
-            if (GetLastInputInfo(ref plii))
-            {
-                return TimeSpan.FromMilliseconds(Environment.TickCount - plii.dwTime);
-            }
-            else
-            {
-                throw new Win32Exception(Marshal.GetLastWin32Error());
-            }
-        }
 
         System.Timers.Timer _timer;
         KeyboardHook kh;
@@ -76,10 +49,6 @@ namespace zuulSleep
                 return output;
             }
 
-            // force the idle time to reset by issuing a virtual keypress.
-            // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
-
-            keybd_event(VK_F24, 0, 0, 0); 
             var powercfg = new Process { StartInfo = { FileName = "powercfg" } };
             bool b = false;
 
@@ -147,7 +116,6 @@ namespace zuulSleep
             else
                 return;
 
-            //var time = GetInputIdleTime(); Switched to using a keyboard hook so I can ignore mouse movement.
             var mins = Convert.ToInt32((DateTime.Now-kh.LastEventTime).TotalMinutes);
             this.Invoke((MethodInvoker)delegate
             {
@@ -158,7 +126,11 @@ namespace zuulSleep
                     if (AllowSleep())
                         DoSleep(false);
                     else
+                    {
+                        UpdateLastEventToNow();
                         _timer.Start();
+                    }
+                       
                 }
             });
 
@@ -168,11 +140,17 @@ namespace zuulSleep
         private void DoSleep(bool isManual)
         {
             AddToLog(isManual == true ? "User initiated sleep." : "Idle initiated sleep.", true, false);            
-            Application.SetSuspendState(PowerState.Suspend, true, true);            
+            Application.SetSuspendState(PowerState.Suspend, true, true);
+            UpdateLastEventToNow();
             AddToLog("Awake.", true, false);
             _timer.Start();
         }
 
+        private void UpdateLastEventToNow()
+        {
+            kh.LastEventTime = DateTime.Now;
+            textMins.Text = "0";
+        }
         private void BtnCheck_Click(object sender, EventArgs e)
         {
             AllowSleep();
