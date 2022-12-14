@@ -168,6 +168,7 @@ namespace zuulSleep
 
         private void BtnSleep_Click(object sender, EventArgs e)
         {
+            Hide();
             DoSleep(true);
         }
 
@@ -233,6 +234,7 @@ namespace zuulSleep
 
         private void menuSleep_Click(object sender, EventArgs e)
         {
+            Hide();
             DoSleep(true);
         }
 
