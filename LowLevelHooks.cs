@@ -69,22 +69,18 @@ namespace zuulSleep
 
         private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
         {
-            var _hookID = IntPtr.Zero;
-
             if (nCode >= 0 && wParam == (IntPtr)WM_KEYDOWN || wParam == (IntPtr)WM_SYSKEYDOWN)
             {
                 SetLastEventTimeToNow();
-                _hookID = _KeyboardHookID;
-
             }
-            return CallNextHookEx(_hookID, nCode, wParam, lParam);
+            return CallNextHookEx(_KeyboardHookID, nCode, wParam, lParam);
         }
 
         private void CheckMouseButtons()
         {
             bool wasKeyChanged(ref short oldKeyState, int key)
             {
-                short tmpState = GetKeyState(key);
+                var tmpState = GetKeyState(key);
                 if (tmpState != oldKeyState)
                 {
                     oldKeyState = tmpState;
