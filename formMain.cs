@@ -101,7 +101,6 @@ namespace zuulSleep
             output.Clear();
             output = null;
             powercfg = null;
-            GC.Collect();
             return b;
         }
 
