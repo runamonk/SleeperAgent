@@ -1,3 +1,4 @@
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -13,6 +14,7 @@ namespace zuulSleep
     {
         const int _IdleMinutes = 60;
         bool StopThread = false;
+        bool appRequestSleep = false;
 
         LowLevelHooks hooks = new LowLevelHooks();
         Thread _TIdleCheck;
@@ -21,7 +23,21 @@ namespace zuulSleep
         public FormMain()
         {
             InitializeComponent();
+            SystemEvents.PowerModeChanged += OnPowerModeChanged;
         }
+
+        private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+        {
+            if (!appRequestSleep)
+            {
+                if (e.Mode == PowerModes.Suspend)
+                    AddToLog("System initiated sleep.", true, false, false);
+                else
+                if (e.Mode == PowerModes.Resume)
+                    AddToLog("System awake.", true, false, false);
+            }
+        }
+
 
         private void AddToLog(string newText, bool showDateTime, bool clearLog, bool addExtraSpace = false)
         {
@@ -138,10 +154,11 @@ namespace zuulSleep
 
         private void DoSleep(bool isManual)
         {
+            appRequestSleep = true;
             AddToLog(isManual == true ? "User initiated sleep." : "Idle initiated sleep.", true, false);
             Application.SetSuspendState(PowerState.Suspend, true, true);
-            hooks.SetLastEventTimeToNow();
-            AddToLog("Awake.", true, false);
+            hooks.SetLastEventTimeToNow();         
+            appRequestSleep = false;
         }
 
         private void BtnCheck_Click(object sender, EventArgs e)
@@ -247,6 +264,7 @@ namespace zuulSleep
 
         private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
         {
+            SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             hooks.Stop();
             StopThread = true;
             if(_TIdleCheck.ThreadState == ThreadState.Running)
