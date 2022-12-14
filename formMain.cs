@@ -50,8 +50,7 @@ namespace zuulSleep
                 textLog.AppendText(Environment.NewLine);
 
             textLog.AppendText(showDateTime == true ? DateTime.Now.ToString() + " // " + newText : newText);
-            textLog.ScrollToCaret();
-        }
+            }
 
         private bool AllowSleep()
         {
