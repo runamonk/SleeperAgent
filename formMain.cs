@@ -250,7 +250,7 @@ namespace zuulSleep
             kh.HookKeyboard();
 
             _timer = new System.Timers.Timer();
-            _timer.Interval = 1000; // check once per minute.
+            _timer.Interval = 60000; // check once per minute.
             _timer.Elapsed += DoIdleCheck;
             rbOn.CheckedChanged += rbToggle_CheckedChanged;
             rbOn.Checked = true;
