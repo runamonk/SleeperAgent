@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Toolkit.Uwp.Notifications;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -19,7 +20,7 @@ namespace zuulSleep
 
         public FormMain()
         {
-            InitializeComponent();           
+            InitializeComponent();
         }
 
         private void AddToLog(string newText, bool showDateTime, bool clearLog)
@@ -30,7 +31,7 @@ namespace zuulSleep
             if (textLog.TextLength > 0)
                 textLog.AppendText(Environment.NewLine);
 
-            textLog.AppendText( showDateTime == true ? DateTime.Now.ToString() + " // " + newText : newText);
+            textLog.AppendText(showDateTime == true ? DateTime.Now.ToString() + " // " + newText : newText);
             Debug.WriteLine(DateTime.Now.ToString() + " // " + newText);
         }
 
@@ -114,7 +115,7 @@ namespace zuulSleep
             else
                 return;
 
-            var mins = Convert.ToInt32((DateTime.Now-hooks.LastEventTime).TotalMinutes);
+            var mins = Convert.ToInt32((DateTime.Now - hooks.LastEventTime).TotalMinutes);
             this.Invoke((MethodInvoker)delegate
             {
                 textMins.Text = mins.ToString();
@@ -128,20 +129,34 @@ namespace zuulSleep
                         UpdateLastEventToNow();
                         _timer.Start();
                     }
-                       
+
                 }
+                else
+                if ((mins + 1) == maxIdleMinutes)
+                    ShowNotification();
             });
 
             _InIdleCheck = false;
         }
-        
+
         private void DoSleep(bool isManual)
         {
-            AddToLog(isManual == true ? "User initiated sleep." : "Idle initiated sleep.", true, false);            
+            AddToLog(isManual == true ? "User initiated sleep." : "Idle initiated sleep.", true, false);
             Application.SetSuspendState(PowerState.Suspend, true, true);
             UpdateLastEventToNow();
             AddToLog("Awake.", true, false);
             _timer.Start();
+        }
+
+        private void ShowNotification()
+        {
+            // https://learn.microsoft.com/en-us/windows/apps/design/shell/tiles-and-notifications/send-local-toast?tabs=uwp
+            new ToastContentBuilder()
+                //.AddArgument("action", "viewConversation")
+                //.AddArgument("conversationId", 9813)
+                .AddText(Environment.MachineName + " going to sleep at " + DateTime.Now.AddMinutes(1).ToString())
+                .AddText("Tap a keyboard or mouse button to reset the idle timer.")
+                .Show();
         }
 
         private void UpdateLastEventToNow()
@@ -149,6 +164,7 @@ namespace zuulSleep
             hooks.LastEventTime = DateTime.Now;
             textMins.Text = "0";
         }
+
         private void BtnCheck_Click(object sender, EventArgs e)
         {
             AllowSleep();
