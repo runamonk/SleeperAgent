@@ -44,8 +44,6 @@
             this.BtnCheck = new System.Windows.Forms.Button();
             this.BtnSleep = new System.Windows.Forms.Button();
             this.panel1 = new System.Windows.Forms.Panel();
-            this.labelIdle = new System.Windows.Forms.Label();
-            this.textMins = new System.Windows.Forms.TextBox();
             this.textLog = new System.Windows.Forms.TextBox();
             this.TrayMenu.SuspendLayout();
             this.panel1.SuspendLayout();
@@ -124,7 +122,7 @@
             this.rbOff.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.rbOff.AutoSize = true;
             this.rbOff.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.rbOff.Location = new System.Drawing.Point(372, 12);
+            this.rbOff.Location = new System.Drawing.Point(598, 12);
             this.rbOff.Name = "rbOff";
             this.rbOff.Size = new System.Drawing.Size(39, 17);
             this.rbOff.TabIndex = 13;
@@ -138,7 +136,7 @@
             this.rbOn.Anchor = System.Windows.Forms.AnchorStyles.None;
             this.rbOn.AutoSize = true;
             this.rbOn.CheckAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.rbOn.Location = new System.Drawing.Point(327, 12);
+            this.rbOn.Location = new System.Drawing.Point(553, 12);
             this.rbOn.Name = "rbOn";
             this.rbOn.Size = new System.Drawing.Size(39, 17);
             this.rbOn.TabIndex = 12;
@@ -178,36 +176,13 @@
             this.panel1.Controls.Add(this.BtnHide);
             this.panel1.Controls.Add(this.rbOff);
             this.panel1.Controls.Add(this.rbOn);
-            this.panel1.Controls.Add(this.labelIdle);
             this.panel1.Controls.Add(this.BtnCheck);
-            this.panel1.Controls.Add(this.textMins);
             this.panel1.Controls.Add(this.BtnSleep);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Top;
             this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(649, 40);
             this.panel1.TabIndex = 9;
-            // 
-            // labelIdle
-            // 
-            this.labelIdle.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.labelIdle.AutoSize = true;
-            this.labelIdle.Location = new System.Drawing.Point(547, 13);
-            this.labelIdle.Name = "labelIdle";
-            this.labelIdle.Size = new System.Drawing.Size(63, 13);
-            this.labelIdle.TabIndex = 14;
-            this.labelIdle.Text = "Idle minutes";
-            this.labelIdle.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // textMins
-            // 
-            this.textMins.Anchor = System.Windows.Forms.AnchorStyles.None;
-            this.textMins.Location = new System.Drawing.Point(614, 9);
-            this.textMins.Name = "textMins";
-            this.textMins.ReadOnly = true;
-            this.textMins.Size = new System.Drawing.Size(25, 20);
-            this.textMins.TabIndex = 10;
-            this.textMins.TabStop = false;
             // 
             // textLog
             // 
@@ -237,6 +212,7 @@
             this.Opacity = 0D;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "zuul Sleep";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FormMain_FormClosing);
             this.Load += new System.EventHandler(this.FormMain_Load);
             this.Shown += new System.EventHandler(this.FormMain_Shown);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.FormMain_KeyDown);
@@ -262,9 +238,7 @@
         private System.Windows.Forms.Button BtnHide;
         private System.Windows.Forms.RadioButton rbOff;
         private System.Windows.Forms.RadioButton rbOn;
-        private System.Windows.Forms.Label labelIdle;
         private System.Windows.Forms.Button BtnCheck;
-        private System.Windows.Forms.TextBox textMins;
         private System.Windows.Forms.Button BtnSleep;
         private System.Windows.Forms.TextBox textLog;
     }

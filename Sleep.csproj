@@ -88,11 +88,6 @@
   <ItemGroup>
     <Content Include="zsleep.ico" />
   </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications">
-      <Version>7.1.2</Version>
-    </PackageReference>
-  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
     <PostBuildEvent>copy $(TargetPath) d:\Apps\zuulSleep</PostBuildEvent>
