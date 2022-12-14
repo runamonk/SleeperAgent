@@ -55,7 +55,7 @@ namespace zuulSleep
 
                 powercfg.WaitForExit();
 
-                AddToLog("AllowSleep", true, false, true);
+                AddToLog("AllowSleep", true, true, true);
                 AddToLog("", false, false);
                 AddToLog(string.Join(Environment.NewLine, output.ToArray()), false, false);
 
