@@ -48,14 +48,15 @@ namespace zuulSleep
         public FormMain()
         {
             InitializeComponent();
-            Hide();
+            rbOn.Checked = true;
+            WindowState = FormWindowState.Minimized;
+
             _timer = new System.Timers.Timer();
             _timer.Interval = 1000;
             _timer.Elapsed += DoIdleCheck;
             _timer.Start();
 
             rbOn.CheckedChanged += rbToggle_CheckedChanged;
-            rbOff.CheckedChanged += rbToggle_CheckedChanged;
         }
 
         private void AddToLog(string newText, bool showDateTime, bool clearLog)
@@ -102,6 +103,7 @@ namespace zuulSleep
                 powercfg.StartInfo.Arguments = "/requests";
                 powercfg.StartInfo.UseShellExecute = false;
                 powercfg.StartInfo.RedirectStandardOutput = true;
+                powercfg.StartInfo.CreateNoWindow = true;
                 powercfg.Start();
                 output = GetStreamOutput(powercfg.StandardOutput);
                 powercfg.WaitForExit();
@@ -187,22 +189,6 @@ namespace zuulSleep
             _timer.Start();
         }
 
-        private void ToggleVis()
-        {
-            if (Opacity == 0)
-            {
-                Opacity = 100;
-                Show();
-                ShowInTaskbar = true;
-            }
-            else
-            {
-                Opacity = 0;
-                Hide();
-                ShowInTaskbar = false;
-            }
-        }
-
         private void BtnCheck_Click(object sender, EventArgs e)
         {
             AllowSleep();
@@ -231,12 +217,12 @@ namespace zuulSleep
         private void FormMain_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape)
-                ToggleVis();
+                Hide();
         }
 
         private void BtnHide_Click(object sender, EventArgs e)
         {
-            ToggleVis();
+            Hide();
         }
 
         private void BtnClose_Click(object sender, EventArgs e)
@@ -261,7 +247,10 @@ namespace zuulSleep
         private void notifyIcon1_MouseDoubleClick(object sender, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Left)
-                ToggleVis();
+            {
+                Show();
+                WindowState = FormWindowState.Normal;
+            }
         }
 
         private void menuSleep_Click(object sender, EventArgs e)
@@ -271,7 +260,26 @@ namespace zuulSleep
 
         private void FormMain_Load(object sender, EventArgs e)
         {
-            rbOn.Checked = true;
+
+        }
+
+        private void FormMain_Resize(object sender, EventArgs e)
+        {
+            if (this.WindowState == FormWindowState.Minimized)
+            {
+                Hide();                
+            }
+        }
+
+        private void FormMain_Shown(object sender, EventArgs e)
+        {
+            // first time the form loads the opactiy is set to zero (intentionally). Reset the Opacity and Hide the form. This way it can be 
+            // minimized to the tray and restored from the tray.
+            if (Opacity < 100)
+            {
+                Hide();
+                Opacity = 100;
+            }
         }
     }
 }
