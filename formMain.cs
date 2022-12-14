@@ -50,7 +50,7 @@ namespace zuulSleep
 
         public FormMain()
         {
-            InitializeComponent();
+            InitializeComponent();          
             Hide();
 
             _timer = new Timer();
@@ -58,7 +58,8 @@ namespace zuulSleep
             _timer.Tick += DoIdleCheck;
             rbOn.CheckedChanged += rbToggle_CheckedChanged;
             rbOff.CheckedChanged += rbToggle_CheckedChanged;
-            rbOn.Checked = true;                    
+            rbOn.Checked = true;
+            menuToggle.Checked = true;
         }
 
         private void AddToLog(string newText, bool showDateTime, bool clearLog)
@@ -172,6 +173,22 @@ namespace zuulSleep
             Application.SetSuspendState(PowerState.Suspend, true, true);
         }
 
+        private void ToggleVis()
+        {
+            if (Opacity == 0)
+            {
+                Opacity = 100;
+                Show();               
+                ShowInTaskbar = true;
+            }
+            else
+            {
+                Opacity = 0;
+                Hide();
+                ShowInTaskbar = false;
+            }
+        }
+
         private void BtnCheck_Click(object sender, EventArgs e)
         {
             var b = AllowSleep();
@@ -191,20 +208,40 @@ namespace zuulSleep
                 _timer.Stop();
         }
 
-        private void notifyIcon1_Click(object sender, EventArgs e)
+        private void FormMain_KeyDown(object sender, KeyEventArgs e)
         {
-            if (Opacity == 0)
-            {
-                Show();
-                Opacity = 100;
-                ShowInTaskbar = true;
-            }
+            if (e.KeyCode == Keys.Escape)
+                ToggleVis();
+        }
+
+        private void BtnHide_Click(object sender, EventArgs e)
+        {
+            ToggleVis();
+        }
+
+        private void BtnClose_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void menuClose_Click(object sender, EventArgs e)
+        {
+            Close();
+        }
+
+        private void menuToggle_Click(object sender, EventArgs e)
+        {
+            if (rbOn.Checked)
+                rbOff.Checked = true;
             else
-            {
-                Hide();
-                Opacity = 0;
-                ShowInTaskbar = false;              
-            }
+                rbOn.Checked = true;
+            menuToggle.Checked = rbOn.Checked;
+        }
+
+        private void notifyIcon1_MouseDoubleClick(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Left)
+                ToggleVis();
         }
     }
 }
