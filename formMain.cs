@@ -11,9 +11,7 @@ namespace zuulSleep
 
     public partial class FormMain : Form
     {
-        const int _IdleMinutes = 2;
-        const int _SleepInterval = 60000; // We'll check once a minute.
-
+        const int _IdleMinutes = 60;
         bool StopThread = false;
 
         LowLevelHooks hooks;
