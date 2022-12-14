@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Windows.Forms;
+using ThreadState = System.Threading.ThreadState;
 
 namespace zuulSleep
 {
@@ -12,6 +13,8 @@ namespace zuulSleep
     {
         const int _IdleMinutes = 2;
         const int _SleepInterval = 60000; // We'll check once a minute.
+
+        bool StopThread = false;
 
         LowLevelHooks hooks;
         Thread _TIdleCheck;
@@ -31,7 +34,6 @@ namespace zuulSleep
                 textLog.AppendText(Environment.NewLine);
 
             textLog.AppendText(showDateTime == true ? DateTime.Now.ToString() + " // " + newText : newText);
-            Debug.WriteLine(DateTime.Now.ToString() + " // " + newText);
         }
 
         private bool AllowSleep()
@@ -106,9 +108,9 @@ namespace zuulSleep
 
         public void DoIdleCheck()
         {
-            Thread.Sleep(_SleepInterval);
+            Thread.Sleep(1000);
 
-            while (true)
+            while (!StopThread)
             {
                 if (_TIdleCheck.ThreadState != System.Threading.ThreadState.Running)
                     break;
@@ -128,7 +130,7 @@ namespace zuulSleep
                         }
                     });
                 }
-                Thread.Sleep(_SleepInterval);
+                Thread.Sleep(1000);
             }
         }
 
@@ -138,7 +140,6 @@ namespace zuulSleep
             Application.SetSuspendState(PowerState.Suspend, true, true);
             UpdateLastEventToNow();
             AddToLog("Awake.", true, false);
-            _TIdleCheck.Start();
         }
 
         private void UpdateLastEventToNow()
@@ -160,12 +161,15 @@ namespace zuulSleep
         {
             if (rbOn.Checked)
             {
-                _TIdleCheck.Start();
+                StopThread = false;
+                _TIdleStart = new ThreadStart(DoIdleCheck);
+                _TIdleCheck = new Thread(_TIdleStart);
+                _TIdleCheck.IsBackground = true;
                 AddToLog("Timer started.", true, false);
             }
             else
             {
-                _TIdleCheck.Abort();
+                StopThread = true;
                 AddToLog("Timer stopped.", true, false);
             }
             menuToggle.Checked = rbOn.Checked;
@@ -220,10 +224,6 @@ namespace zuulSleep
             WindowState = FormWindowState.Minimized;
             hooks = new LowLevelHooks();
             hooks.Start();
-
-            _TIdleStart = new ThreadStart(DoIdleCheck);
-            _TIdleCheck = new Thread(_TIdleStart);
-
             rbOn.CheckedChanged += rbToggle_CheckedChanged;
             rbOn.Checked = true;
         }
@@ -249,8 +249,9 @@ namespace zuulSleep
 
         private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
         {
-            _TIdleCheck.Abort();
-
+            StopThread = true;
+            if(_TIdleCheck.ThreadState == ThreadState.Running)
+                _TIdleCheck.Abort();
         }
     }
 }
