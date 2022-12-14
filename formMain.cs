@@ -1,13 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data;
 using System.Diagnostics;
-using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -18,6 +14,7 @@ namespace zuulSleep
     {
         const byte VK_F24 = 0x87;
         const int maxIdleMinutes = 60;
+        bool _InIdleCheck = false;
 
         [DllImport("user32.dll")]
         static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, int dwExtraInfo);
@@ -46,20 +43,20 @@ namespace zuulSleep
             }
         }
 
-        Timer _timer;
+        System.Timers.Timer _timer;
 
         public FormMain()
         {
-            InitializeComponent();          
+            InitializeComponent();
             Hide();
-
-            _timer = new Timer();
+            _timer = new System.Timers.Timer();
+            _timer.SynchronizingObject = this;
             _timer.Interval = 1000;
-            _timer.Tick += DoIdleCheck;
+            _timer.Elapsed += DoIdleCheck;
+            _timer.Enabled = true;
+
             rbOn.CheckedChanged += rbToggle_CheckedChanged;
             rbOff.CheckedChanged += rbToggle_CheckedChanged;
-            rbOn.Checked = true;
-            menuToggle.Checked = true;
         }
 
         private void AddToLog(string newText, bool showDateTime, bool clearLog)
@@ -108,7 +105,7 @@ namespace zuulSleep
                 powercfg.Start();
                 output = GetStreamOutput(powercfg.StandardOutput);
                 powercfg.WaitForExit();
-                AddToLog(string.Join(Environment.NewLine, output.ToArray()), true, true);
+                AddToLog(string.Join(Environment.NewLine, output.ToArray()), true, false);
 
                 /*
                 DISPLAY:
@@ -155,24 +152,34 @@ namespace zuulSleep
 
         public void DoIdleCheck(object sender, EventArgs e)
         {
-            textSeconds.Text = GetInputIdleTime().Seconds.ToString();
-            textMins.Text = GetInputIdleTime().Minutes.ToString();
-            if (GetInputIdleTime().Minutes >= maxIdleMinutes)
+            if (!_InIdleCheck)
+                _InIdleCheck = true;
+            else
+                return;
+
+            var time = GetInputIdleTime();
+            var secs = time.Seconds;
+            var mins = time.Minutes;
+
+            textSeconds.Text = secs.ToString();
+            textMins.Text = mins.ToString();
+            if (mins >= maxIdleMinutes)
             {
-                _timer.Stop();
+                _timer.Enabled = false;
                 if (AllowSleep())
                     DoSleep(false);
                 else
-                    _timer.Start();
-            }         
+                    _timer.Enabled = true;
+            }
+            _InIdleCheck = false;
         }
         
         private void DoSleep(bool isManual)
         {
-            AddToLog(isManual == true ? "User initiated sleep." : "Idle initiated sleep.", true, false);
-            _timer.Start();
-            Application.SetSuspendState(PowerState.Suspend, true, true);
+            AddToLog(isManual == true ? "User initiated sleep." : "Idle initiated sleep.", true, false);            
+            Application.SetSuspendState(PowerState.Suspend, true, true);            
             AddToLog("Awake.", true, false);
+            _timer.Start();
         }
 
         private void ToggleVis()
@@ -180,7 +187,7 @@ namespace zuulSleep
             if (Opacity == 0)
             {
                 Opacity = 100;
-                Show();               
+                Show();
                 ShowInTaskbar = true;
             }
             else
@@ -205,9 +212,16 @@ namespace zuulSleep
         private void rbToggle_CheckedChanged(object sender, EventArgs e)
         {
             if (rbOn.Checked)
+            {
                 _timer.Start();
+                AddToLog("Timer started.", true, false);
+            }
             else
+            {
                 _timer.Stop();
+                AddToLog("Timer stopped.", true, false);
+            }
+            menuToggle.Checked = rbOn.Checked;
         }
 
         private void FormMain_KeyDown(object sender, KeyEventArgs e)
@@ -249,6 +263,11 @@ namespace zuulSleep
         private void menuSleep_Click(object sender, EventArgs e)
         {
             DoSleep(true);
+        }
+
+        private void FormMain_Load(object sender, EventArgs e)
+        {
+            rbOn.Checked = true;
         }
     }
 }

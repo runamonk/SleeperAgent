@@ -39,6 +39,7 @@
             this.notifyIcon1 = new System.Windows.Forms.NotifyIcon(this.components);
             this.TrayMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.menuToggle = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuSleep = new System.Windows.Forms.ToolStripMenuItem();
             this.menuSep = new System.Windows.Forms.ToolStripSeparator();
             this.menuClose = new System.Windows.Forms.ToolStripMenuItem();
             this.rbOn = new System.Windows.Forms.RadioButton();
@@ -46,7 +47,6 @@
             this.BtnHide = new System.Windows.Forms.Button();
             this.BtnClose = new System.Windows.Forms.Button();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.menuSleep = new System.Windows.Forms.ToolStripMenuItem();
             this.TrayMenu.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -135,24 +135,31 @@
             this.menuSep,
             this.menuClose});
             this.TrayMenu.Name = "contextMenuStrip1";
-            this.TrayMenu.Size = new System.Drawing.Size(181, 98);
+            this.TrayMenu.Size = new System.Drawing.Size(151, 76);
             // 
             // menuToggle
             // 
             this.menuToggle.Name = "menuToggle";
-            this.menuToggle.Size = new System.Drawing.Size(180, 22);
+            this.menuToggle.Size = new System.Drawing.Size(150, 22);
             this.menuToggle.Text = "Toggle On/Off";
             this.menuToggle.Click += new System.EventHandler(this.menuToggle_Click);
+            // 
+            // menuSleep
+            // 
+            this.menuSleep.Name = "menuSleep";
+            this.menuSleep.Size = new System.Drawing.Size(150, 22);
+            this.menuSleep.Text = "Sleep";
+            this.menuSleep.Click += new System.EventHandler(this.menuSleep_Click);
             // 
             // menuSep
             // 
             this.menuSep.Name = "menuSep";
-            this.menuSep.Size = new System.Drawing.Size(177, 6);
+            this.menuSep.Size = new System.Drawing.Size(147, 6);
             // 
             // menuClose
             // 
             this.menuClose.Name = "menuClose";
-            this.menuClose.Size = new System.Drawing.Size(180, 22);
+            this.menuClose.Size = new System.Drawing.Size(150, 22);
             this.menuClose.Text = "Close";
             this.menuClose.Click += new System.EventHandler(this.menuClose_Click);
             // 
@@ -209,13 +216,6 @@
             this.BtnClose.UseVisualStyleBackColor = true;
             this.BtnClose.Click += new System.EventHandler(this.BtnClose_Click);
             // 
-            // menuSleep
-            // 
-            this.menuSleep.Name = "menuSleep";
-            this.menuSleep.Size = new System.Drawing.Size(180, 22);
-            this.menuSleep.Text = "Sleep";
-            this.menuSleep.Click += new System.EventHandler(this.menuSleep_Click);
-            // 
             // FormMain
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -232,7 +232,7 @@
             this.Controls.Add(this.textSeconds);
             this.Controls.Add(this.textLog);
             this.Controls.Add(this.BtnSleep);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.SizableToolWindow;
             this.KeyPreview = true;
             this.MinimumSize = new System.Drawing.Size(500, 300);
             this.Name = "FormMain";
@@ -240,6 +240,7 @@
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "zuul Sleep";
+            this.Load += new System.EventHandler(this.FormMain_Load);
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.FormMain_KeyDown);
             this.TrayMenu.ResumeLayout(false);
             this.ResumeLayout(false);
