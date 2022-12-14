@@ -51,19 +51,31 @@ namespace zuulSleep
         public FormMain()
         {
             InitializeComponent();
+            Hide();
+
             _timer = new Timer();
             _timer.Interval = 1000;
             _timer.Tick += DoIdleCheck;
             rbOn.CheckedChanged += rbToggle_CheckedChanged;
             rbOff.CheckedChanged += rbToggle_CheckedChanged;
-            rbOn.Checked = true;
+            rbOn.Checked = true;                    
         }
 
-        private void AddToLog(string newText)
+        private void AddToLog(string newText, bool showDateTime, bool clearLog)
         {
-            textLog.AppendText(Environment.NewLine + "-----------------------------------------" + Environment.NewLine);
-            textLog.AppendText(DateTime.Now.ToString());
-            textLog.AppendText(Environment.NewLine + "-----------------------------------------" + Environment.NewLine);
+            if (clearLog)
+                textLog.Clear();
+
+            if (showDateTime)
+            {
+                textLog.AppendText(Environment.NewLine + "-----------------------------------------" + Environment.NewLine);
+                textLog.AppendText(DateTime.Now.ToString());
+                textLog.AppendText(Environment.NewLine + "-----------------------------------------" + Environment.NewLine);
+            }
+            else
+            {
+                textLog.AppendText(Environment.NewLine);
+            }
             textLog.AppendText(newText);
         }
 
@@ -85,6 +97,7 @@ namespace zuulSleep
 
             keybd_event(VK_F24, 0, 0, 0); 
             var powercfg = new Process { StartInfo = { FileName = "powercfg" } };
+            bool b = false;
 
             using (powercfg)
             {
@@ -94,7 +107,7 @@ namespace zuulSleep
                 powercfg.Start();
                 output = GetStreamOutput(powercfg.StandardOutput);
                 powercfg.WaitForExit();
-                AddToLog(string.Join(Environment.NewLine, output.ToArray()));
+                AddToLog(string.Join(Environment.NewLine, output.ToArray()), true, true);
 
                 /*
                 DISPLAY:
@@ -119,16 +132,29 @@ namespace zuulSleep
                 ACTIVELOCKSCREEN:
                 None.
                 */
-
-                // Parse the output. I only care about execute or display for my purposes.
-
             }
 
-            return false;
+            bool sectionInUse(string sectionName)
+            {
+                var i = output.IndexOf(sectionName);
+
+                if (i > -1)
+                {
+                    return (output[i + 1] == "None.");
+                }
+                else
+                    return true;
+            }
+            b = sectionInUse("DISPLAY:");
+            if (b)
+                b = sectionInUse("EXECUTION:");
+
+            return b;
         }
 
         public void DoIdleCheck(object sender, EventArgs e)
-        {           
+        {
+            textSeconds.Text = GetInputIdleTime().Seconds.ToString();
             textMins.Text = GetInputIdleTime().Minutes.ToString();
             if (GetInputIdleTime().Minutes >= maxIdleMinutes)
             {
@@ -137,9 +163,7 @@ namespace zuulSleep
                     DoSleep();
                 else
                     _timer.Start();
-            }
-          
-            textSeconds.Text = GetInputIdleTime().Seconds.ToString();
+            }         
         }
         
         private void DoSleep()
@@ -150,7 +174,8 @@ namespace zuulSleep
 
         private void BtnCheck_Click(object sender, EventArgs e)
         {
-            AllowSleep();
+            var b = AllowSleep();
+            AddToLog("Can Sleep: " + b.ToString(), false, false);
         }
 
         private void BtnSleep_Click(object sender, EventArgs e)
@@ -166,5 +191,20 @@ namespace zuulSleep
                 _timer.Stop();
         }
 
+        private void notifyIcon1_Click(object sender, EventArgs e)
+        {
+            if (Opacity == 0)
+            {
+                Show();
+                Opacity = 100;
+                ShowInTaskbar = true;
+            }
+            else
+            {
+                Hide();
+                Opacity = 0;
+                ShowInTaskbar = false;              
+            }
+        }
     }
 }

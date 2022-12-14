@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormMain));
             this.BtnSleep = new System.Windows.Forms.Button();
             this.textLog = new System.Windows.Forms.TextBox();
             this.textSeconds = new System.Windows.Forms.TextBox();
@@ -109,8 +110,10 @@
             // 
             // notifyIcon1
             // 
-            this.notifyIcon1.Text = "notifyIcon1";
+            this.notifyIcon1.Icon = ((System.Drawing.Icon)(resources.GetObject("notifyIcon1.Icon")));
+            this.notifyIcon1.Text = "zuul Sleep";
             this.notifyIcon1.Visible = true;
+            this.notifyIcon1.Click += new System.EventHandler(this.notifyIcon1_Click);
             // 
             // rbOn
             // 
@@ -154,6 +157,8 @@
             this.Controls.Add(this.BtnSleep);
             this.MinimumSize = new System.Drawing.Size(500, 300);
             this.Name = "FormMain";
+            this.Opacity = 0D;
+            this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "zuul Sleep";
             this.ResumeLayout(false);
