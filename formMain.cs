@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -127,12 +127,12 @@ namespace zuulSleep
             {
                 Thread.Sleep(60000);
                 if (InvokeRequired)
-                this.Invoke((MethodInvoker)delegate
-                {
-                    doCheck();
-                });
-                else
-                    doCheck();
+                    this.Invoke((MethodInvoker)delegate
+                    {
+                        doCheck();
+                    });
+                    else
+                        doCheck();
             }
         }
 
