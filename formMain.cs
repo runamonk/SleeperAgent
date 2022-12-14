@@ -23,12 +23,14 @@ namespace zuulSleep
             InitializeComponent();
         }
 
-        private void AddToLog(string newText, bool showDateTime, bool clearLog)
+        private void AddToLog(string newText, bool showDateTime, bool clearLog, bool addExtraSpace = false)
         {
             if (clearLog)
                 textLog.Clear();
 
             if (textLog.TextLength > 0)
+                textLog.AppendText(Environment.NewLine);
+            if (addExtraSpace)
                 textLog.AppendText(Environment.NewLine);
 
             textLog.AppendText(showDateTime == true ? DateTime.Now.ToString() + " // " + newText : newText);
@@ -53,7 +55,7 @@ namespace zuulSleep
 
                 powercfg.WaitForExit();
 
-                AddToLog("AllowSleep", true, false);
+                AddToLog("AllowSleep", true, false, true);
                 AddToLog("", false, false);
                 AddToLog(string.Join(Environment.NewLine, output.ToArray()), false, false);
 
@@ -123,7 +125,7 @@ namespace zuulSleep
            
             while (!StopThread)
             {
-                Thread.Sleep(1000);
+                Thread.Sleep(60000);
                 if (InvokeRequired)
                 this.Invoke((MethodInvoker)delegate
                 {
@@ -161,7 +163,7 @@ namespace zuulSleep
                 _TIdleCheck = new Thread(_TIdleStart);
                 _TIdleCheck.IsBackground = true;
                 _TIdleCheck.Start();
-                //hooks.Start();
+                hooks.Start();
                 AddToLog("Monitoring started.", true, false);
             }
             else
