@@ -39,13 +39,14 @@
             this.notifyIcon1 = new System.Windows.Forms.NotifyIcon(this.components);
             this.TrayMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.menuToggle = new System.Windows.Forms.ToolStripMenuItem();
-            this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
+            this.menuSep = new System.Windows.Forms.ToolStripSeparator();
             this.menuClose = new System.Windows.Forms.ToolStripMenuItem();
             this.rbOn = new System.Windows.Forms.RadioButton();
             this.rbOff = new System.Windows.Forms.RadioButton();
             this.BtnHide = new System.Windows.Forms.Button();
             this.BtnClose = new System.Windows.Forms.Button();
             this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
+            this.menuSleep = new System.Windows.Forms.ToolStripMenuItem();
             this.TrayMenu.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -130,10 +131,11 @@
             // 
             this.TrayMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.menuToggle,
-            this.toolStripSeparator1,
+            this.menuSleep,
+            this.menuSep,
             this.menuClose});
             this.TrayMenu.Name = "contextMenuStrip1";
-            this.TrayMenu.Size = new System.Drawing.Size(181, 76);
+            this.TrayMenu.Size = new System.Drawing.Size(181, 98);
             // 
             // menuToggle
             // 
@@ -142,10 +144,10 @@
             this.menuToggle.Text = "Toggle On/Off";
             this.menuToggle.Click += new System.EventHandler(this.menuToggle_Click);
             // 
-            // toolStripSeparator1
+            // menuSep
             // 
-            this.toolStripSeparator1.Name = "toolStripSeparator1";
-            this.toolStripSeparator1.Size = new System.Drawing.Size(177, 6);
+            this.menuSep.Name = "menuSep";
+            this.menuSep.Size = new System.Drawing.Size(177, 6);
             // 
             // menuClose
             // 
@@ -207,6 +209,13 @@
             this.BtnClose.UseVisualStyleBackColor = true;
             this.BtnClose.Click += new System.EventHandler(this.BtnClose_Click);
             // 
+            // menuSleep
+            // 
+            this.menuSleep.Name = "menuSleep";
+            this.menuSleep.Size = new System.Drawing.Size(180, 22);
+            this.menuSleep.Text = "Sleep";
+            this.menuSleep.Click += new System.EventHandler(this.menuSleep_Click);
+            // 
             // FormMain
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -253,9 +262,10 @@
         private System.Windows.Forms.Button BtnClose;
         private System.Windows.Forms.ContextMenuStrip TrayMenu;
         private System.Windows.Forms.ToolStripMenuItem menuToggle;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
+        private System.Windows.Forms.ToolStripSeparator menuSep;
         private System.Windows.Forms.ToolStripMenuItem menuClose;
         private System.Windows.Forms.ToolTip toolTip1;
+        private System.Windows.Forms.ToolStripMenuItem menuSleep;
     }
 }
 
