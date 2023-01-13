@@ -106,22 +106,26 @@ namespace zuulSleep
 
                 if (i > -1)
                 {
-                    return (output[i + 1] == "None.");
+                    return !(output[i + 1] == "None.");
                 }
                 else
                     return true;
             }
             b = sectionInUse("DISPLAY:");
-            if (b)
+            if (!b)
                 b = sectionInUse("EXECUTION:");
-            
+            if (!b)
+                b = sectionInUse("SYSTEM:");
+           
+
             AddToLog("Last Input Event: " + hooks.LastEventTime, false, false);
-            AddToLog("Can Sleep: " + b.ToString(), false, false);
+            AddToLog("Can Sleep: " + (!b).ToString(), false, false);
+
             output.Clear();
             output = null;
             powercfg = null;
 
-            return b;
+            return !b;
         }
 
         public void DoIdleCheck()

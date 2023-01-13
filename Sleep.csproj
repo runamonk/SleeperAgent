@@ -90,6 +90,6 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <PropertyGroup>
-    <PostBuildEvent>copy $(TargetPath) d:\Apps\zuulSleep</PostBuildEvent>
+    <PostBuildEvent>copy $(TargetPath) C:\koofr\Tools\zuulSleep</PostBuildEvent>
   </PropertyGroup>
 </Project>
