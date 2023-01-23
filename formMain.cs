@@ -3,8 +3,12 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
+using static System.Windows.Forms.AxHost;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using ThreadState = System.Threading.ThreadState;
 
 namespace zuulSleep
@@ -43,14 +47,14 @@ namespace zuulSleep
         {
             if (clearLog)
                 textLog.Clear();
-
+            
             if (textLog.TextLength > 0)
                 textLog.AppendText(Environment.NewLine);
             if (addExtraSpace)
                 textLog.AppendText(Environment.NewLine);
 
             textLog.AppendText(showDateTime == true ? DateTime.Now.ToString() + " // " + newText : newText);
-            }
+        }
 
         private bool AllowSleep()
         {
@@ -275,6 +279,14 @@ namespace zuulSleep
             StopThread = true;
             if(_TIdleCheck.ThreadState == ThreadState.Running)
                 _TIdleCheck.Abort();           
+        }
+
+        private void FormMain_Activated(object sender, EventArgs e)
+        {
+            // scroll the textLog to the bottom.
+            int i = textLog.TextLength;
+            textLog.Select(i, i);
+            textLog.ScrollToCaret();
         }
     }
 }
