@@ -34,6 +34,7 @@ namespace zuulSleep
         {
             if (!appRequestSleep)
             {
+                hooks.SetLastEventTimeToNow();
                 if (e.Mode == PowerModes.Suspend)
                     AddToLog("System initiated sleep.", true, false, false);
                 else
@@ -284,6 +285,7 @@ namespace zuulSleep
         private void FormMain_Activated(object sender, EventArgs e)
         {
             // scroll the textLog to the bottom.
+            textLog.Focus();
             int i = textLog.TextLength;
             textLog.Select(i, i);
             textLog.ScrollToCaret();
