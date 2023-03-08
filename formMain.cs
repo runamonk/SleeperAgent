@@ -2,14 +2,8 @@ using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
-using static System.Windows.Forms.AxHost;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using ThreadState = System.Threading.ThreadState;
 
 namespace zuulSleep
 {
@@ -22,7 +16,6 @@ namespace zuulSleep
 
         LowLevelHooks hooks = new LowLevelHooks();
         Thread _TIdleCheck;
-        ThreadStart _TIdleStart;
 
         public FormMain()
         {
@@ -186,8 +179,7 @@ namespace zuulSleep
             if (rbOn.Checked)
             {
                 StopThread = false;
-                _TIdleStart = new ThreadStart(DoIdleCheck);
-                _TIdleCheck = new Thread(_TIdleStart);
+                _TIdleCheck = new Thread(() => DoIdleCheck());
                 _TIdleCheck.IsBackground = true;
                 _TIdleCheck.Start();
                 hooks.Start();
@@ -278,7 +270,7 @@ namespace zuulSleep
             SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             hooks.Stop();
             StopThread = true;
-            if(_TIdleCheck.ThreadState == ThreadState.Running)
+            if(_TIdleCheck.ThreadState == System.Threading.ThreadState.Running)
                 _TIdleCheck.Abort();           
         }
 
