@@ -1,7 +1,9 @@
 using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -114,8 +116,20 @@ namespace zuulSleep
                 b = sectionInUse("EXECUTION:");
             if (!b)
                 b = sectionInUse("SYSTEM:");
-           
 
+            // checks to see if we have app titles running that we want to keep us awake.
+            string[] keepawakeList = ConfigurationManager.AppSettings["keepawake"].ToString().Split(',');
+            if ((!b) && (keepawakeList.Count() > 0))
+            {
+                // check to see if any of our defined processes are there.
+                foreach (string s in keepawakeList)
+                if (Process.GetProcessesByName(s).Count() > 0) 
+                {
+                        b = true;
+                        AddToLog("Keepawake process: " + s + " found.", false, false);
+                        break;
+                }
+            }
             AddToLog("Last Input Event: " + hooks.LastEventTime, false, false);
             AddToLog("Can Sleep: " + (!b).ToString(), false, false);
 
