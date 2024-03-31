@@ -6,11 +6,11 @@ using System.Runtime.InteropServices;
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
 [assembly: AssemblyTitle("zuulSleep")]
-[assembly: AssemblyDescription("")]
+[assembly: AssemblyDescription("A simple sleep manager.")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("onlyzuul.org")]
 [assembly: AssemblyProduct("zuulSleep")]
-[assembly: AssemblyCopyright("Copyright ©  2022")]
+[assembly: AssemblyCopyright("Copyright ©  2024")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
