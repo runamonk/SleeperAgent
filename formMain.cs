@@ -105,14 +105,21 @@ namespace zuulSleep
 
             // checks to see if we have app titles running that we want to keep us awake.
             string[] keepawakeList = ConfigurationManager.AppSettings["keepawake"].Split(',');
+
+            var plist = Process.GetProcesses();
+
             if (!b && keepawakeList.Count() > 0)
                 // check to see if any of our defined processes are there.
                 foreach (string s in keepawakeList)
-                    if (Process.GetProcessesByName(s).Count() > 0)
+                    foreach (var p in plist)
                     {
-                        b = true;
-                        AddToLog("Keepawake process: " + s + " found.", false, false);
-                        break;
+                        if (p.MainWindowTitle.ToLower().Contains(s.ToLower())) 
+                        {
+                            b = true;
+                            AddToLog("Keepawake process: " + s + " found.", false, false);
+                            break;
+                        }
+                        if (b) break;
                     }
 
             AddToLog("Last Input Event: " + _hooks.LastEventTime, false, false);
