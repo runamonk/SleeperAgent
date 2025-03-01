@@ -6,10 +6,9 @@ using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
-using Utility;
 using ThreadState = System.Threading.ThreadState;
 
-namespace zuulSleep
+namespace zuul
 {
     public partial class FormMain : Form
     {

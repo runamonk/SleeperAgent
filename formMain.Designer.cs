@@ -1,4 +1,4 @@
-﻿namespace zuulSleep
+﻿namespace zuul
 {
     partial class FormMain
     {
