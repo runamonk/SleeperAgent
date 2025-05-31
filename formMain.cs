@@ -8,6 +8,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 using ThreadState = System.Threading.ThreadState;
 
+//test
 namespace zuul
 {
     public partial class FormMain : Form
@@ -103,23 +104,33 @@ namespace zuul
                 b = SectionInUse("SYSTEM:");
 
             // checks to see if we have app titles running that we want to keep us awake.
-            string[] keepawakeList = ConfigurationManager.AppSettings["keepawake"].Split(',');
+            string[] keepawakeList = ConfigurationManager.AppSettings["keepawake"].ToLower().Split(',');
 
             var plist = Process.GetProcesses();
 
             if (!b && keepawakeList.Count() > 0)
                 // check to see if any of our defined processes are there.
-                foreach (string s in keepawakeList)
-                    foreach (var p in plist)
+                foreach (var p in plist)
+                {
+                    string title = p.MainWindowTitle.ToLower().Trim();
+                    if (string.IsNullOrEmpty(title))
+                        continue;
+
+                    Console.WriteLine("Process: " + title);
+
+                    foreach (string s in keepawakeList)
                     {
-                        if (p.MainWindowTitle.ToLower().Contains(s.ToLower())) 
+                        Console.WriteLine(s + " in " + title + " :" + title.Contains(s.Trim()));
+                        if (title.Contains(s.Trim()))
                         {
                             b = true;
-                            AddToLog("Keepawake process: " + s + " found.", false, false);
+
+                            AddToLog("Keepawake process: " + title + " found.", false, false);
                             break;
                         }
-                        if (b) break;
                     }
+                    if (b) break;
+                }
 
             AddToLog("Last Input Event: " + _hooks.LastEventTime, false, false);
             AddToLog("Can Sleep: " + !b,                          false, false);
