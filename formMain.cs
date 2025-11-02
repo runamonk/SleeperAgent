@@ -94,7 +94,8 @@ namespace zuul
 
                 if (i > -1)
                     return !(output[i + 1] == "None.");
-                return true;
+                else
+                    return false;
             }
 
             b = SectionInUse("DISPLAY:");
@@ -106,9 +107,9 @@ namespace zuul
             // checks to see if we have app titles running that we want to keep us awake.
             string[] keepawakeList = ConfigurationManager.AppSettings["keepawake"].ToLower().Split(',');
 
-            var plist = Process.GetProcesses();
-
-            if (!b && keepawakeList.Count() > 0)
+            if (!b && keepawakeList.Count() > 0 && keepawakeList[0].Trim() != "")
+            {
+                var plist = Process.GetProcesses();
                 // check to see if any of our defined processes are there.
                 foreach (var p in plist)
                 {
@@ -131,6 +132,8 @@ namespace zuul
                     }
                     if (b) break;
                 }
+            }
+
 
             AddToLog("Last Input Event: " + _hooks.LastEventTime, false, false);
             AddToLog("Can Sleep: " + !b,                          false, false);
