@@ -43,71 +43,13 @@ namespace zuul
         private bool AllowSleep()
         {
             List<string> output = new List<string>();
-            Process powercfg = new Process { StartInfo = { FileName = "powercfg" } };
-            bool b = false;
-
-            using (powercfg)
-            {
-                powercfg.StartInfo.Arguments = "/requests";
-                powercfg.StartInfo.UseShellExecute = false;
-                powercfg.StartInfo.RedirectStandardOutput = true;
-                powercfg.StartInfo.CreateNoWindow = true;
-                powercfg.Start();
-
-                while (!powercfg.StandardOutput.EndOfStream)
-                    output.Add(powercfg.StandardOutput.ReadLine());
-
-                powercfg.WaitForExit();
-
-                AddToLog("AllowSleep",                                       true,  false, true);
-                AddToLog("",                                                 false, false);
-                AddToLog(string.Join(Environment.NewLine, output.ToArray()), false, false);
-
-                /*
-                DISPLAY:
-                [PROCESS] \Device\HarddiskVolume5\Program Files(x86)\Microsoft\Edge\Application\msedge.exe
-                Video Wake Lock
-
-                SYSTEM:
-                [DRIVER] USB Audio Device(USB\VID_0951 & PID_1718 & MI_00\8 & 81ccb0f & 0 & 0000)
-                An audio stream is currently in use.
-                [DRIVER] Legacy Kernel Caller
-
-                AWAYMODE:
-                None.
-
-                EXECUTION:
-                [PROCESS] \Device\HarddiskVolume5\Program Files(x86)\Microsoft\Edge\Application\msedge.exe
-                Playing audio
-
-                PERFBOOST:
-                None.
-
-                ACTIVELOCKSCREEN:
-                None.
-                */
-            }
-
-            bool SectionInUse(string sectionName)
-            {
-                int i = output.IndexOf(sectionName);
-
-                if (i > -1)
-                    return !(output[i + 1] == "None.");
-                else
-                    return false;
-            }
-
-            b = SectionInUse("DISPLAY:");
-            if (!b)
-                b = SectionInUse("EXECUTION:");
-            if (!b)
-                b = SectionInUse("SYSTEM:");
+            // removed all the powercfg code since it required admin rights to run and I don't really need that functionality anymore.
 
             // checks to see if we have app titles running that we want to keep us awake.
             string[] keepawakeList = ConfigurationManager.AppSettings["keepawake"].ToLower().Split(',');
+            bool keepAwake = false;
 
-            if (!b && keepawakeList.Count() > 0 && keepawakeList[0].Trim() != "")
+            if (keepawakeList.Count() > 0 && keepawakeList[0].Trim() != "")
             {
                 var plist = Process.GetProcesses();
                 // check to see if any of our defined processes are there.
@@ -124,25 +66,23 @@ namespace zuul
                         Console.WriteLine(s + " in " + title + " :" + title.Contains(s.Trim()));
                         if (title.Contains(s.Trim()))
                         {
-                            b = true;
+                            keepAwake = true;
 
                             AddToLog("Keepawake process: " + title + " found.", false, false);
                             break;
                         }
                     }
-                    if (b) break;
+                    if (keepAwake) break;
                 }
             }
 
-
             AddToLog("Last Input Event: " + _hooks.LastEventTime, false, false);
-            AddToLog("Can Sleep: " + !b,                          false, false);
+            AddToLog("Can Sleep: " + !keepAwake,                          false, false);
 
             output.Clear();
             output = null;
-            powercfg = null;
 
-            return !b;
+            return !keepAwake;
         }
 
         public void DoIdleCheck()
