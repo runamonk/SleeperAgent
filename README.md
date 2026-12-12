@@ -12,7 +12,7 @@ Sits in the tray and puts Windows to sleep, or hibernates it, once nobody has to
 
 ## Settings
 
-Settings and themes live in `%LOCALAPPDATA%\SleeperAgent`. Start with Windows is kept in the registry, and starts it in the tray. The first start moves zuul Sleep's settings and startup entry over.
+Settings and themes live in `%LOCALAPPDATA%\SleeperAgent`. Start with Windows is kept in the registry. It always starts in the tray; starting it again, or clicking the tray icon, shows the window. The first start moves zuul Sleep's settings and startup entry over.
 
 `--data <folder>` runs a separate copy with its own settings, which is handy for testing beside the installed one.
 

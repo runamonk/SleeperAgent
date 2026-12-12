@@ -9,7 +9,7 @@ internal static class StartWithWindows
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string Name = "SleeperAgent";
 
-    // --tray: starting with Windows goes straight to the tray; starting it by hand shows the window.
+    // It starts in the tray anyway; --tray stays so entries written by 1.0.0 still count as on.
     private static string Command => $"\"{Environment.ProcessPath}\" --tray";
 
     // Only on when it starts this copy; an entry left by a copy that has since moved counts as off.
