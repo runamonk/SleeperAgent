@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="zuul.MainWindow"
+        Icon="/zsleep.ico"
+        Title="zuul Sleep" Width="649" Height="461" MinWidth="500" MinHeight="300" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppSurfaceBrush}">
+  <Grid RowDefinitions="Auto,*,40">
+    <Grid ColumnDefinitions="*,Auto" Margin="20,18,20,14">
+      <StackPanel Spacing="2" VerticalAlignment="Center">
+        <TextBlock Text="Sleep" FontSize="23" FontWeight="SemiBold" />
+        <TextBlock x:Name="IdleNote" FontSize="12" Opacity="0.65" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Button Classes="action quiet" Content="Check" ToolTip.Tip="Check whether the computer can sleep now." Click="Check_Click" />
+        <Button Classes="action quiet" Content="Hide" ToolTip.Tip="Hide to the tray (Escape)." Click="Hide_Click" />
+        <Button Classes="action quiet" Content="Close" ToolTip.Tip="Close zuul Sleep." Click="Close_Click" />
+        <Button Classes="action primary" Content="Sleep" ToolTip.Tip="Sleep now." Click="Sleep_Click" />
+      </StackPanel>
+    </Grid>
+    <TextBox x:Name="TextLog" Grid.Row="1" Margin="20,0,20,16" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+             VerticalContentAlignment="Top" FontSize="12" AutomationProperties.Name="Log" />
+    <Border Grid.Row="2" BorderBrush="{DynamicResource AppLineBrush}" BorderThickness="0,1,0,0" Padding="12,0">
+      <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button x:Name="AppearanceButton" Classes="quiet" Width="30" Height="30" Padding="5" ToolTip.Tip="Color theme" AutomationProperties.Name="Color theme" Click="Theme_Click">
+            <Path Width="20" Height="20" Stretch="Uniform" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5"
+                  Data="M 10,1 C 5,1 1,5 1,10 C 1,15 5,19 10,19 C 12,19 13,18 12,16 C 11,14 12,13 14,13 L 16,13 C 18,13 19,12 19,10 C 19,5 15,1 10,1 Z M 6,6 A 1,1 0 1 0 6,8 A 1,1 0 1 0 6,6 M 10,4 A 1,1 0 1 0 10,6 A 1,1 0 1 0 10,4 M 14,6 A 1,1 0 1 0 14,8 A 1,1 0 1 0 14,6 M 5,11 A 1,1 0 1 0 5,13 A 1,1 0 1 0 5,11" />
+          </Button>
+          <Button Classes="quiet" Width="30" Height="30" Padding="5" ToolTip.Tip="Settings" AutomationProperties.Name="Settings" Click="Settings_Click">
+            <Path Width="20" Height="20" Stretch="Uniform" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5"
+                  Data="M 13,10 A 3,3 0 1 0 7,10 A 3,3 0 1 0 13,10 M 16,10 A 6,6 0 1 0 4,10 A 6,6 0 1 0 16,10 M 10,1 L 10,4 M 10,16 L 10,19 M 1,10 L 4,10 M 16,10 L 19,10 M 3.6,3.6 L 5.8,5.8 M 14.2,14.2 L 16.4,16.4 M 3.6,16.4 L 5.8,14.2 M 14.2,5.8 L 16.4,3.6" />
+          </Button>
+        </StackPanel>
+        <ToggleSwitch x:Name="MonitorSwitch" Grid.Column="2" OnContent="Monitoring" OffContent="Off" FontSize="11"
+                      ToolTip.Tip="Turn the idle timer on or off." AutomationProperties.Name="Idle timer" />
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

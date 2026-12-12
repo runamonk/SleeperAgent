@@ -1,19 +1,16 @@
-﻿using System;
-using System.Windows.Forms;
+﻿using Avalonia;
 
-namespace zuul
+namespace zuul;
+
+internal static class Program
 {
-    internal static class Program
-    {
-        /// <summary>
-        ///     The main entry point for the application.
-        /// </summary>
-        [STAThread]
-        private static void Main()
-        {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new FormMain());
-        }
-    }
+    // Avalonia and SynchronizationContext-dependent APIs are unavailable until AppMain starts.
+    [STAThread]
+    public static void Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .WithInterFont()
+            .LogToTrace();
 }
