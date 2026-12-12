@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SleeperAgent.Core/SleeperAgent.Core.csproj" />
+    <Project Path="src/SleeperAgent/SleeperAgent.csproj" />
+    <Project Path="src/SleeperAgent.Updater/SleeperAgent.Updater.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SleeperAgent.Tests/SleeperAgent.Tests.csproj" />
+  </Folder>
+</Solution>

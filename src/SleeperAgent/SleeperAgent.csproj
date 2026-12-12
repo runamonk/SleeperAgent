@@ -1,31 +1,27 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- Windows only: keyboard hooks, XInput and powrprof. -->
+    <!-- Windows only: idle time, XInput and powrprof. -->
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>zuul</RootNamespace>
-    <AssemblyName>zuulSleep</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>zsleep.ico</ApplicationIcon>
-    <AssemblyTitle>zuulSleep</AssemblyTitle>
-    <Product>zuulSleep</Product>
-    <Company>onlyzuul.org</Company>
-    <Description>A simple sleep manager.</Description>
+    <ApplicationIcon>Assets/SleeperAgent.ico</ApplicationIcon>
+    <AssemblyTitle>Sleeper Agent</AssemblyTitle>
+    <Product>Sleeper Agent</Product>
+    <Description>Waits quietly, then puts the computer to sleep.</Description>
+    <!-- Release builds get the tag's version from CI; anything else is a dev build that never updates. -->
+    <Version>0.0.0-dev</Version>
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The submodule has its own projects; LowLevelHooks.cs here is a ported copy. -->
-    <Compile Remove="Shared/**" />
-    <None Remove="Shared/**" />
-    <AvaloniaResource Include="zsleep.ico" />
+    <AvaloniaResource Include="Assets/**" />
     <EmbeddedResource Include="DefaultThemes.json" />
     <PackageReference Include="Avalonia" Version="12.1.3" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.3" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.3" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.3" />
     <PackageReference Include="Microsoft.Win32.SystemEvents" Version="10.0.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.0" />
+    <ProjectReference Include="..\SleeperAgent.Core\SleeperAgent.Core.csproj" />
   </ItemGroup>
 </Project>

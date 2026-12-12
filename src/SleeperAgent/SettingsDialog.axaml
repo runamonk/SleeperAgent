@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="zuul.SettingsDialog"
+        x:Class="SleeperAgent.SettingsDialog"
         Title="Settings" Width="440" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource AppSurfaceBrush}">
@@ -17,12 +17,25 @@
       <NumericUpDown x:Name="IdleMinutes" Width="120" Minimum="1" Maximum="1440" Increment="5" FormatString="0" AutomationProperties.Name="Idle minutes" />
       <TextBlock Text="minutes" VerticalAlignment="Center" Opacity="0.65" />
     </StackPanel>
-    <TextBlock Text="Keyboard, mouse and controller use restart the wait. Apps in the keepawake list keep the computer awake. The Sleep button uses this choice too."
+    <TextBlock Text="Keyboard, mouse and controller use restart the wait. The Sleep now button uses this choice too."
+               TextWrapping="Wrap" Opacity="0.65" Margin="0,-6,0,0" />
+
+    <TextBlock Text="KEEP AWAKE WHILE THESE ARE OPEN" FontSize="12" FontWeight="SemiBold" Margin="0,10,0,0" />
+    <TextBox x:Name="KeepAwake" AcceptsReturn="True" TextWrapping="NoWrap" Height="96" VerticalContentAlignment="Top"
+             AutomationProperties.Name="Keep awake while these are open" />
+    <TextBlock Text="One per line. Matches any open window whose title contains it, in any case."
                TextWrapping="Wrap" Opacity="0.65" Margin="0,-6,0,0" />
 
     <TextBlock Text="WINDOWS" FontSize="12" FontWeight="SemiBold" Margin="0,10,0,0" />
-    <CheckBox x:Name="StartWithWindows" Content="Start zuul Sleep with Windows" />
+    <CheckBox x:Name="StartWithWindows" Content="Start Sleeper Agent with Windows" />
     <TextBlock Text="Starts in the tray when you sign in." TextWrapping="Wrap" Opacity="0.65" Margin="28,-8,0,0" />
+
+    <TextBlock Text="UPDATES" FontSize="12" FontWeight="SemiBold" Margin="0,10,0,0" />
+    <CheckBox x:Name="AutoUpdate" Content="Update automatically" />
+    <StackPanel Orientation="Horizontal" Spacing="10" Margin="28,-8,0,0">
+      <TextBlock x:Name="VersionText" VerticalAlignment="Center" Opacity="0.65" />
+      <Button Classes="quiet" Content="Check now" Padding="8,2" Click="CheckNow_Click" />
+    </StackPanel>
 
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
       <Button Classes="action quiet" Content="Cancel" Click="Cancel_Click" />
