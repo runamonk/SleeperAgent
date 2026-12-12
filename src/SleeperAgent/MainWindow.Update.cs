@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Avalonia.Controls;
 using Avalonia.Threading;
 
 using SleeperAgent.Core;
@@ -22,6 +23,7 @@ public partial class MainWindow
 
     private void InitializeAppUpdates()
     {
+        ToolTip.SetTip(AppUpdateButton, $"Update this app to its newest release (you have {AppVersion})");
         // Left over from the last update. The updater may still be exiting, so this is best effort.
         try { if (Directory.Exists(UpdateFolder)) Directory.Delete(UpdateFolder, true); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
@@ -42,6 +44,8 @@ public partial class MainWindow
         try { await CheckForAppUpdate(automatic: false); }
         catch (Exception e) { Log("Couldn't update: " + e.Message); }
     }
+
+    private async void AppUpdate_Click(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => await CheckNow();
 
     // Quiet: nobody asked, and the window is usually hidden. Dev builds never check.
     private async Task AutoUpdateApp()
@@ -129,6 +133,9 @@ public partial class MainWindow
                 : DateTime.UtcNow + (response.Headers.RetryAfter?.Delta ?? TimeSpan.FromHours(1));
             throw ApiLimited();
         }
+        // A private repo looks the same as one with no releases.
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            throw new IOException($"GitHub has no public release of {Repo}. Is the repository private?");
         response.EnsureSuccessStatusCode();
         using var release = JsonDocument.Parse(await response.Content.ReadAsStringAsync(token));
         var latest = release.RootElement.GetProperty("tag_name").GetString() ?? "";
