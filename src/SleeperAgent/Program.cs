@@ -17,13 +17,13 @@ internal static class Program
     // A --data run: leaves the installed copy's startup entry alone.
     public static bool TestRun { get; private set; }
 
-    // --tray is how Windows starts it and how the updater brings back a hidden copy.
-    public static bool StartInTray { get; private set; }
+    // It starts in the tray; --show is how the updater brings back a copy whose window was open.
+    public static bool StartShown { get; private set; }
 
     [STAThread]
     public static void Main(string[] args)
     {
-        StartInTray = args.Contains("--tray", StringComparer.OrdinalIgnoreCase);
+        StartShown = args.Contains("--show", StringComparer.OrdinalIgnoreCase);
         var data = Array.IndexOf(args, "--data");
         if (data >= 0 && data + 1 < args.Length)
         {

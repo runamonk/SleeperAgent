@@ -21,7 +21,7 @@ public partial class App : Application
             // Lives in the tray, so the window isn't the lifetime's MainWindow (that would show it).
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             Window = new MainWindow();
-            if (!Program.StartInTray) Window.ShowWindow();
+            if (Program.StartShown) Window.ShowWindow();
         }
 
         base.OnFrameworkInitializationCompleted();
