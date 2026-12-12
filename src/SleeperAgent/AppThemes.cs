@@ -6,7 +6,9 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 
-namespace zuul;
+using SleeperAgent.Core;
+
+namespace SleeperAgent;
 
 // Swatch is the menu circle's color; without one the menu shows Accent.
 // Code shades code blocks; without one it is Surface moved slightly toward Text.
@@ -59,11 +61,11 @@ internal static class AppThemes
 
     private static AppColorTheme[] LoadDefaults()
     {
-        using var stream = typeof(AppThemes).Assembly.GetManifestResourceStream("zuul.DefaultThemes.json")!;
+        using var stream = typeof(AppThemes).Assembly.GetManifestResourceStream("SleeperAgent.DefaultThemes.json")!;
         return System.Text.Json.JsonSerializer.Deserialize<AppColorTheme[]>(stream)!;
     }
 
-    public static AppColorTheme Resolve(SleepSettings settings, bool? systemDark = null)
+    public static AppColorTheme Resolve(SleeperSettings settings, bool? systemDark = null)
     {
         var dark = settings.DarkTheme ?? systemDark
             ?? (Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark);
