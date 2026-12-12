@@ -14,8 +14,7 @@ public partial class MainWindow
 {
     internal static readonly string AppVersion =
         (typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0-dev").Split('+')[0];
-    // The repo kept its old name.
-    private const string Repo = "runamonk/Sleep";
+    private const string Repo = "runamonk/SleeperAgent";
     private const string UpdaterName = "SleeperAgent.Updater.exe";
     private static readonly string UpdateFolder = Path.Combine(Path.GetTempPath(), "SleeperAgent-update");
     private readonly DispatcherTimer _appUpdateTimer = new() { Interval = TimeSpan.FromMinutes(10) };
