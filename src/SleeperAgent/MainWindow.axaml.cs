@@ -280,6 +280,24 @@ public partial class MainWindow : Window
             menu.Items.Add(item);
         }
         menu.Items.Add(new Separator());
+        var edit = new MenuItem { Header = "Edit themes…" };
+        edit.Click += async (_, _) =>
+        {
+            ThemeEditorDialog dialog;
+            try { dialog = new ThemeEditorDialog(_themes, _themes.Resolve(_settings).Name); }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                Log("Could not open the themes file: " + error.Message);
+                return;
+            }
+            dialog.Opened += (_, _) => AppThemes.ApplyTitleBar(dialog, _themes.Resolve(_settings));
+            if (await dialog.ShowDialog<bool>(this))
+            {
+                ApplyTheme();
+                Log("Themes saved.");
+            }
+        };
+        menu.Items.Add(edit);
         var open = new MenuItem { Header = "Open themes file" };
         open.Click += (_, _) =>
         {
